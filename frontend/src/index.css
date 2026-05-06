@@ -1,0 +1,43 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800;900&display=swap');
+@import "tailwindcss";
+
+@layer base {
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 1.125rem;
+    color: #ffffff;
+    background-color: #050505; /* Запасний колір */
+  }
+  
+  /* Створюємо окремий шар для фону, щоб градієнт і картинка працювали разом */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: -1; /* Відправляємо фон на задній план */
+    
+    /* Зверху: напівпрозорий (rgba) темний градієнт. 
+       Знизу: картинка зірок */
+    background: 
+      linear-gradient(-45deg, rgba(5,5,5,0.95), rgba(4,20,4,0.85), rgba(0,0,0,0.95), rgba(2,10,2,0.85)),
+      url('https://tehno-rating.ru/uploads/facts/1731-fact-main-840.jpg') center/cover no-repeat;
+    
+    /* Розмір для градієнта (400%) та для картинки (cover) */
+    background-size: 400% 400%, cover;
+    
+    /* Анімація переливання */
+    animation: gradientShift 20s ease infinite;
+  }
+}
+
+/* Анімація рухає тільки градієнт, а зорі стоять на місці */
+@keyframes gradientShift {
+  0% { background-position: 0% 50%, center; }
+  50% { background-position: 100% 50%, center; }
+  100% { background-position: 0% 50%, center; }
+}
