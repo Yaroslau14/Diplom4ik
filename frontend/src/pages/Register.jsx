@@ -24,7 +24,7 @@ export default function Register() {
     setMessage('');
 
     try {
-      const response = await fetch('http://localhost:5000/api/register', {
+      const response = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:5000/api'}/register`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -42,7 +42,7 @@ export default function Register() {
         setIsError(true);
         setMessage('❌ ' + data.error); // Показуємо помилку від сервера
       }
-    } catch (error) {
+    } catch {
       setIsError(true);
       setMessage('❌ Помилка з\'єднання з сервером. Перевір, чи запущений бекенд!');
     }

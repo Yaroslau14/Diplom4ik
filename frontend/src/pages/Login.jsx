@@ -17,7 +17,7 @@ export default function Login() {
     setMessage('');
 
     try {
-      const response = await fetch('http://localhost:5000/api/login', {
+      const response = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:5000/api'}/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData),
@@ -43,7 +43,7 @@ export default function Login() {
         setIsError(true);
         setMessage('❌ ' + data.error);
       }
-    } catch (error) {
+    } catch {
       setIsError(true);
       setMessage('❌ Помилка з\'єднання з сервером.');
     }

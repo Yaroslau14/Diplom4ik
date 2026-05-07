@@ -8,6 +8,9 @@ import Configurator from './pages/Configurator';
 import Forum from './pages/Forum';
 import Register from './pages/Register';
 import Login from './pages/Login';
+import Cart from './pages/Cart';
+import Orders from './pages/Orders';
+import ForumTopic from './pages/ForumTopic';
 function App() {
   return (
     <BrowserRouter>
@@ -19,8 +22,11 @@ function App() {
           <Route path="/catalog/:id" element={<BuildDetails />} />
           <Route path="/configurator" element={<Configurator />} />
           <Route path="/forum" element={<Forum />} /> 
+          <Route path="/forum/:id" element={<ForumTopic />} />
           <Route path="/register" element={<Register />} />
           <Route path="/login" element={<Login />} />
+          <Route path="/cart" element={<Cart />} />
+          <Route path="/orders" element={<Orders />} />
         </Routes>
       </div>
     </BrowserRouter>
