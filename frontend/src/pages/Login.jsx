@@ -6,7 +6,7 @@ export default function Login() {
   const [message, setMessage] = useState('');
   const [isError, setIsError] = useState(false);
   
-  const navigate = useNavigate(); // Для перенаправлення після входу
+  const navigate = useNavigate();
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -29,14 +29,17 @@ export default function Login() {
         setIsError(false);
         setMessage('✅ ' + data.message);
         
-        // ЗБЕРІГАЄМО ТОКЕН ТА ІМ'Я ЮЗЕРА У БРАУЗЕРІ
         localStorage.setItem('token', data.token);
         localStorage.setItem('username', data.username);
+        if (data.role) {
+          localStorage.setItem('role', data.role);
+        } else {
+          localStorage.removeItem('role');
+        }
 
-        // Через секунду перекидаємо на головну сторінку
         setTimeout(() => {
-          navigate('/');
-          window.location.reload(); // Оновлюємо сторінку, щоб шапка побачила юзера
+          navigate(data.role === 'admin' ? '/admin' : '/');
+          window.location.reload();
         }, 1000);
 
       } else {
@@ -61,9 +64,11 @@ export default function Login() {
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-6 relative z-10">
           <div>
-            <label className="block text-[#e4e4e7] font-bold mb-2">Email</label>
+            <label className="block text-[#e4e4e7] font-bold mb-2">Email або логін</label>
             <input 
-              type="email" name="email" value={formData.email} onChange={handleChange} required
+              type="text" name="email" value={formData.email} onChange={handleChange} required
+              autoComplete="username"
+              placeholder="admin або samurai@archipc.com"
               className="w-full bg-[#0a0a0a] text-[#ffffff] border border-[#00ff00]/50 rounded-lg p-3 focus:outline-none focus:border-[#00ff00] focus:shadow-[0_0_15px_#00ff00] transition-all"
             />
           </div>

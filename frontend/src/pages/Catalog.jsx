@@ -7,10 +7,9 @@ export default function Catalog() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  // Стейт для фільтрів
   const [sortBy, setSortBy] = useState('top'); 
   const [minPrice, setMinPrice] = useState(0);
-  const [maxPrice, setMaxPrice] = useState(200000); // Збільшив ліміт під грн
+  const [maxPrice, setMaxPrice] = useState(200000);
   const [cpuFilter, setCpuFilter] = useState('all');
   const [gpuFilter, setGpuFilter] = useState('all');
   const [ramFilter] = useState('all');
@@ -30,7 +29,6 @@ export default function Catalog() {
     loadBuilds();
   }, []);
 
-  // Логіка фільтрації
   const filteredBuilds = useMemo(() => {
     const list = buildsData.filter((build) => build.price >= minPrice && build.price <= maxPrice);
 
@@ -63,7 +61,6 @@ export default function Catalog() {
       
       <div className="flex flex-col lg:flex-row gap-5 items-start">
         
-        {/* ЛІВА ЧАСТИНА: Сітка карток */}
         <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-6 justify-center">
           {loading ? (
             <p className="text-xl text-gray-300">Завантаження каталогу...</p>
@@ -80,7 +77,6 @@ export default function Catalog() {
           )}
         </div>
 
-        {/* ПРАВА ЧАСТИНА: Панель фільтрів */}
         <aside className="w-full lg:w-[24rem] bg-[#050505] border-2 border-[#00ff00]/30 rounded-xl p-6 shadow-[0_0_15px_rgba(0,255,0,0.1)] sticky top-24">
           <h2 className="text-2xl font-black mb-5 text-[#00ff00] flex items-center gap-2">
             ⚙️ Фільтри

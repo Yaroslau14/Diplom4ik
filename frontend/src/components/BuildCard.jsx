@@ -8,9 +8,8 @@ const FALLBACK_BUILD_IMAGE = 'https://via.placeholder.com/800x500?text=ArchiPC+B
 const BuildCard = ({ build }) => {
   const dispatch = useDispatch();
 
-  // 1. ЗАХИСТ: Якщо build undefined, повертаємо null, щоб сайт не падав
   if (!build) {
-    return null; 
+    return null;
   }
 
   const handleAddToCart = () => {
@@ -24,7 +23,6 @@ const BuildCard = ({ build }) => {
 
   return (
     <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 shadow-lg">
-      {/* 2. ЗАХИСТ: Використовуємо опціональний ланцюжок build?.image */}
       <img 
         src={build?.image || FALLBACK_BUILD_IMAGE} 
         alt={build?.name || "PC Build"} 

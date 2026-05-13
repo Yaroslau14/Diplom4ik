@@ -68,4 +68,42 @@ export const api = {
     request('/orders/my', {
       headers: token ? { Authorization: `Bearer ${token}` } : {},
     }),
+  admin: {
+    createBuild: (payload, token) =>
+      request('/admin/builds', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      }),
+    updateBuild: (id, payload, token) =>
+      request(`/admin/builds/${id}`, {
+        method: 'PUT',
+        body: JSON.stringify(payload),
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      }),
+    deleteBuild: (id, token) =>
+      request(`/admin/builds/${id}`, {
+        method: 'DELETE',
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      }),
+    getForumTopics: (token) =>
+      request('/admin/forum/topics', {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      }),
+    deleteForumTopic: (id, token) =>
+      request(`/admin/forum/topics/${id}`, {
+        method: 'DELETE',
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      }),
+    getOrders: (token) =>
+      request('/admin/orders', {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      }),
+    updateOrderStatus: (id, status, token) =>
+      request(`/admin/orders/${id}/status`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status }),
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      }),
+  },
 };

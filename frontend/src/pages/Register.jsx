@@ -2,25 +2,21 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 
 export default function Register() {
-  // Стан для збереження того, що юзер вводить у форму
   const [formData, setFormData] = useState({
     username: '',
     email: '',
     password: ''
   });
   
-  // Стан для повідомлень (успіх або помилка)
   const [message, setMessage] = useState('');
   const [isError, setIsError] = useState(false);
 
-  // Оновлюємо стан, коли юзер щось друкує
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  // Відправка форми на наш бекенд
   const handleSubmit = async (e) => {
-    e.preventDefault(); // Зупиняємо перезавантаження сторінки
+    e.preventDefault();
     setMessage('');
 
     try {
@@ -29,18 +25,18 @@ export default function Register() {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify(formData), // Перетворюємо дані в JSON
+        body: JSON.stringify(formData),
       });
 
       const data = await response.json();
 
       if (response.ok) {
         setIsError(false);
-        setMessage('✅ ' + data.message); // "Користувач успішно зареєстрований!"
-        setFormData({ username: '', email: '', password: '' }); // Очищаємо форму
+        setMessage('✅ ' + data.message);
+        setFormData({ username: '', email: '', password: '' });
       } else {
         setIsError(true);
-        setMessage('❌ ' + data.error); // Показуємо помилку від сервера
+        setMessage('❌ ' + data.error);
       }
     } catch {
       setIsError(true);
@@ -52,7 +48,6 @@ export default function Register() {
     <main className="flex-1 flex items-center justify-center p-6 mt-10 mb-24">
       <div className="bg-[#050505] border-2 border-[#00ff00]/50 shadow-[0_0_20px_rgba(0,255,0,0.15)] rounded-2xl p-10 w-full max-w-md relative overflow-hidden">
         
-        {/* Декоративне світіння на фоні картки */}
         <div className="absolute -top-20 -right-20 w-40 h-40 bg-[#00ff00] rounded-full mix-blend-multiply filter blur-[80px] opacity-20"></div>
 
         <h1 className="text-4xl font-black mb-8 text-[#ffffff] text-center drop-shadow-[0_0_10px_#ffffff]">
@@ -100,7 +95,6 @@ export default function Register() {
             />
           </div>
 
-          {/* Вивід повідомлення про успіх або помилку */}
           {message && (
             <div className={`p-3 rounded font-bold text-center ${isError ? 'bg-red-900/50 text-red-400 border border-red-500' : 'bg-[#00ff00]/20 text-[#00ff00] border border-[#00ff00]'}`}>
               {message}
