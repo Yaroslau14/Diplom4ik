@@ -109,7 +109,6 @@ export default function BuildDetails() {
 
   return (
     <main className="max-w-7xl mx-auto p-6 mt-8 mb-24">
-      {/* Кнопка назад */}
       <Link to="/catalog" className="text-[#00ff00] font-bold hover:underline mb-8 inline-block">
         ← Повернутися до каталогу
       </Link>
@@ -122,7 +121,6 @@ export default function BuildDetails() {
         <div className="bg-[#050505] border-2 border-[#00ff00]/50 shadow-[0_0_20px_rgba(0,255,0,0.1)] rounded-2xl p-8 lg:p-12">
         
         <div className="flex flex-col lg:flex-row gap-12">
-          {/* Фото */}
           <div className="w-full lg:w-1/2">
             <div className="rounded-xl overflow-hidden border-2 border-[#00ff00]/30 relative group">
               <img
@@ -138,7 +136,6 @@ export default function BuildDetails() {
             </div>
           </div>
 
-          {/* Інфа */}
           <div className="w-full lg:w-1/2 flex flex-col gap-6">
             <h1 className="text-5xl font-black text-[#ffffff] drop-shadow-[0_0_10px_#ffffff]">
               {build.name}
@@ -172,7 +169,6 @@ export default function BuildDetails() {
           </div>
         </div>
 
-        {/* Блок з ФПС */}
         <div className="mt-16 pt-10 border-t-2 border-[#00ff00]/20">
           <h2 className="text-3xl font-black text-[#ffffff] mb-8 text-center">
             Очікуваний <span className="text-[#00ff00]">FPS</span> (1080p)
@@ -184,11 +180,10 @@ export default function BuildDetails() {
                   <span>{item.game}</span>
                   <span className="text-[#00ff00]">{item.score} FPS</span>
                 </div>
-                {/* Смужка прогресу */}
                 <div className="w-full bg-[#1a1a1a] rounded-full h-4 overflow-hidden border border-[#00ff00]/20">
                   <div 
                     className="bg-[#00ff00] h-4 rounded-full shadow-[0_0_10px_#00ff00]" 
-                    style={{ width: `${Math.min(item.score, 200) / 2}%` }} // Проста математика для малювання довжини смужки
+                    style={{ width: `${Math.min(item.score, 200) / 2}%` }}
                   ></div>
                 </div>
               </div>

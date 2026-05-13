@@ -199,17 +199,31 @@ const getAiFpsEstimate = async ({ parts, game }) => {
   return null;
 };
 
-const getUserIdFromAuth = (req) => {
+const getAuthPayload = (req) => {
   const auth = req.headers.authorization || '';
   if (!auth.startsWith('Bearer ')) return null;
 
   try {
     const token = auth.replace('Bearer ', '');
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'dev_secret');
-    return decoded.id;
+    return jwt.verify(token, process.env.JWT_SECRET || 'dev_secret');
   } catch {
     return null;
   }
+};
+
+const getUserIdFromAuth = (req) => getAuthPayload(req)?.id ?? null;
+
+const requireAdmin = (req, res) => {
+  const payload = getAuthPayload(req);
+  if (!payload) {
+    res.status(401).json({ error: 'Потрібна авторизація' });
+    return null;
+  }
+  if (payload.role !== 'admin') {
+    res.status(403).json({ error: 'Доступ лише для адміністратора' });
+    return null;
+  }
+  return payload;
 };
 
 const initDatabase = async () => {
@@ -353,6 +367,30 @@ const initDatabase = async () => {
     `);
   }
 
+  const adminUsername = process.env.ADMIN_USERNAME || 'admin';
+  const adminEmail = process.env.ADMIN_EMAIL || 'admin@archipc.local';
+  const adminPassword = process.env.ADMIN_PASSWORD || '123456';
+  const adminHash = await bcrypt.hash(adminPassword, 10);
+  const existingAdmin = await pool.query(
+    'SELECT id FROM users WHERE username = $1 LIMIT 1',
+    [adminUsername]
+  );
+  if (existingAdmin.rowCount === 0) {
+    await pool.query(
+      `INSERT INTO users (username, email, password_hash, role)
+       VALUES ($1, $2, $3, 'admin')`,
+      [adminUsername, adminEmail, adminHash]
+    );
+  } else {
+    await pool.query(
+      `UPDATE users
+         SET password_hash = $1,
+             role = 'admin'
+       WHERE username = $2`,
+      [adminHash, adminUsername]
+    );
+  }
+
   const topicsCount = await pool.query('SELECT COUNT(*)::int AS count FROM forum_topics');
   if (topicsCount.rows[0].count === 0) {
     await pool.query(`
@@ -403,13 +441,21 @@ app.post('/api/register', async (req, res) => {
 app.post('/api/login', async (req, res) => {
   try {
     const { email, password } = req.body;
+    const identifier = String(email || '').trim();
+    if (!identifier || !password) {
+      return res.status(400).json({ error: 'Введи email/логін та пароль' });
+    }
+
     const result = await pool.query(
-      'SELECT id, username, role, password_hash FROM users WHERE email = $1 LIMIT 1',
-      [email]
+      `SELECT id, username, role, password_hash
+         FROM users
+        WHERE LOWER(email) = LOWER($1) OR LOWER(username) = LOWER($1)
+        LIMIT 1`,
+      [identifier]
     );
 
     if (result.rowCount === 0) {
-      return res.status(400).json({ error: 'Користувача з таким email не знайдено' });
+      return res.status(400).json({ error: 'Користувача з таким email або логіном не знайдено' });
     }
 
     const user = result.rows[0];
@@ -419,12 +465,17 @@ app.post('/api/login', async (req, res) => {
     }
 
     const token = jwt.sign(
-      { id: user.id, role: user.role },
+      { id: user.id, role: user.role, username: user.username },
       process.env.JWT_SECRET || 'dev_secret',
       { expiresIn: '24h' }
     );
 
-    res.json({ message: 'Вхід успішний!', token, username: user.username });
+    res.json({
+      message: 'Вхід успішний!',
+      token,
+      username: user.username,
+      role: user.role,
+    });
   } catch (error) {
     res.status(500).json({ error: `Помилка входу: ${error.message}` });
   }
@@ -952,6 +1003,209 @@ app.get('/api/orders/my', async (req, res) => {
     );
   } catch (error) {
     res.status(500).json({ error: `Не вдалося завантажити замовлення: ${error.message}` });
+  }
+});
+
+const sanitizeBuildPayload = (body) => {
+  const parts = body.parts && typeof body.parts === 'object' ? body.parts : null;
+  return {
+    name: String(body.name || '').trim(),
+    description: String(body.description || '').trim(),
+    price: Number(body.price),
+    rating: body.rating == null ? 0 : Number(body.rating),
+    cpu: body.cpu ? String(body.cpu).trim() : null,
+    gpu: body.gpu ? String(body.gpu).trim() : null,
+    ram: body.ram ? String(body.ram).trim() : null,
+    storage: body.storage ? String(body.storage).trim() : null,
+    image: body.image ? String(body.image).trim() : null,
+    parts,
+  };
+};
+
+app.post('/api/admin/builds', async (req, res) => {
+  if (!requireAdmin(req, res)) return;
+  try {
+    const payload = sanitizeBuildPayload(req.body);
+    if (!payload.name || !Number.isFinite(payload.price) || payload.price < 0) {
+      return res.status(400).json({ error: 'Потрібні name і коректна price' });
+    }
+    const result = await pool.query(
+      `INSERT INTO builds (name, description, price, rating, cpu, gpu, ram, storage, image, parts_json)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::jsonb)
+       RETURNING *`,
+      [
+        payload.name,
+        payload.description,
+        payload.price,
+        payload.rating,
+        payload.cpu,
+        payload.gpu,
+        payload.ram,
+        payload.storage,
+        payload.image,
+        payload.parts ? JSON.stringify(payload.parts) : null,
+      ]
+    );
+    res.status(201).json(mapBuildRow(result.rows[0]));
+  } catch (error) {
+    res.status(500).json({ error: `Не вдалося створити збірку: ${error.message}` });
+  }
+});
+
+app.put('/api/admin/builds/:id', async (req, res) => {
+  if (!requireAdmin(req, res)) return;
+  try {
+    const payload = sanitizeBuildPayload(req.body);
+    if (!payload.name || !Number.isFinite(payload.price) || payload.price < 0) {
+      return res.status(400).json({ error: 'Потрібні name і коректна price' });
+    }
+    const result = await pool.query(
+      `UPDATE builds
+         SET name = $1,
+             description = $2,
+             price = $3,
+             rating = $4,
+             cpu = $5,
+             gpu = $6,
+             ram = $7,
+             storage = $8,
+             image = $9,
+             parts_json = $10::jsonb
+       WHERE id = $11
+       RETURNING *`,
+      [
+        payload.name,
+        payload.description,
+        payload.price,
+        payload.rating,
+        payload.cpu,
+        payload.gpu,
+        payload.ram,
+        payload.storage,
+        payload.image,
+        payload.parts ? JSON.stringify(payload.parts) : null,
+        req.params.id,
+      ]
+    );
+    if (result.rowCount === 0) return res.status(404).json({ error: 'Збірку не знайдено' });
+    res.json(mapBuildRow(result.rows[0]));
+  } catch (error) {
+    res.status(500).json({ error: `Не вдалося оновити збірку: ${error.message}` });
+  }
+});
+
+app.delete('/api/admin/builds/:id', async (req, res) => {
+  if (!requireAdmin(req, res)) return;
+  try {
+    const result = await pool.query('DELETE FROM builds WHERE id = $1', [req.params.id]);
+    if (result.rowCount === 0) return res.status(404).json({ error: 'Збірку не знайдено' });
+    res.json({ ok: true });
+  } catch (error) {
+    res.status(500).json({ error: `Не вдалося видалити збірку: ${error.message}` });
+  }
+});
+
+app.get('/api/admin/forum/topics', async (req, res) => {
+  if (!requireAdmin(req, res)) return;
+  try {
+    const result = await pool.query(
+      `SELECT
+         ft.id,
+         ft.title,
+         ft.content,
+         ft.tag,
+         ft.author_name AS author,
+         ft.views,
+         ft.created_at,
+         COUNT(fr.id)::int AS replies_count
+       FROM forum_topics ft
+       LEFT JOIN forum_replies fr ON fr.topic_id = ft.id
+       GROUP BY ft.id
+       ORDER BY ft.created_at DESC`
+    );
+    res.json(
+      result.rows.map((row) => ({
+        ...row,
+        date: new Date(row.created_at).toLocaleDateString('uk-UA'),
+      }))
+    );
+  } catch (error) {
+    res.status(500).json({ error: `Не вдалося завантажити теми: ${error.message}` });
+  }
+});
+
+app.delete('/api/admin/forum/topics/:id', async (req, res) => {
+  if (!requireAdmin(req, res)) return;
+  try {
+    const result = await pool.query('DELETE FROM forum_topics WHERE id = $1', [req.params.id]);
+    if (result.rowCount === 0) return res.status(404).json({ error: 'Тему не знайдено' });
+    res.json({ ok: true });
+  } catch (error) {
+    res.status(500).json({ error: `Не вдалося видалити тему: ${error.message}` });
+  }
+});
+
+app.get('/api/admin/orders', async (req, res) => {
+  if (!requireAdmin(req, res)) return;
+  try {
+    const result = await pool.query(
+      `SELECT
+         o.id,
+         o.items_json,
+         o.total_amount,
+         o.customer_name,
+         o.customer_phone,
+         o.customer_city,
+         o.customer_address,
+         o.customer_comment,
+         o.status,
+         o.created_at,
+         u.username AS user_username,
+         u.email AS user_email
+       FROM orders o
+       LEFT JOIN users u ON u.id = o.user_id
+       ORDER BY o.created_at DESC`
+    );
+    res.json(
+      result.rows.map((row) => ({
+        id: row.id,
+        items: row.items_json,
+        totalAmount: Number(row.total_amount),
+        customerName: row.customer_name,
+        customerPhone: row.customer_phone,
+        customerCity: row.customer_city,
+        customerAddress: row.customer_address,
+        customerComment: row.customer_comment,
+        status: row.status,
+        createdAt: row.created_at,
+        userUsername: row.user_username,
+        userEmail: row.user_email,
+      }))
+    );
+  } catch (error) {
+    res.status(500).json({ error: `Не вдалося завантажити замовлення: ${error.message}` });
+  }
+});
+
+const ALLOWED_ORDER_STATUSES = ['new', 'paid', 'shipped', 'done', 'cancelled'];
+
+app.patch('/api/admin/orders/:id/status', async (req, res) => {
+  if (!requireAdmin(req, res)) return;
+  try {
+    const status = String(req.body.status || '').trim();
+    if (!ALLOWED_ORDER_STATUSES.includes(status)) {
+      return res.status(400).json({
+        error: `Невідомий статус. Допустимі: ${ALLOWED_ORDER_STATUSES.join(', ')}`,
+      });
+    }
+    const result = await pool.query(
+      `UPDATE orders SET status = $1 WHERE id = $2 RETURNING id, status`,
+      [status, req.params.id]
+    );
+    if (result.rowCount === 0) return res.status(404).json({ error: 'Замовлення не знайдено' });
+    res.json({ id: result.rows[0].id, status: result.rows[0].status });
+  } catch (error) {
+    res.status(500).json({ error: `Не вдалося оновити статус: ${error.message}` });
   }
 });
 

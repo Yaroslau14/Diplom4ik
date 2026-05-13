@@ -11,6 +11,7 @@ import Login from './pages/Login';
 import Cart from './pages/Cart';
 import Orders from './pages/Orders';
 import ForumTopic from './pages/ForumTopic';
+import Admin from './pages/Admin';
 function App() {
   return (
     <BrowserRouter>
@@ -27,6 +28,7 @@ function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/cart" element={<Cart />} />
           <Route path="/orders" element={<Orders />} />
+          <Route path="/admin" element={<Admin />} />
         </Routes>
       </div>
     </BrowserRouter>

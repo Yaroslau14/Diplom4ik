@@ -63,7 +63,6 @@ export default function Forum() {
         Обговорюй залізо, проси поради та ділися досвідом зі спільнотою ArchiPC.
       </p>
 
-      {/* Панель управління (Пошук + Кнопка) */}
       <div className="flex flex-col md:flex-row justify-between items-center gap-4 mb-8">
         <input 
           type="text" 
@@ -122,7 +121,6 @@ export default function Forum() {
 
       {error && <p className="text-red-400 mb-5">{error}</p>}
 
-      {/* Список тем */}
       <div className="flex flex-col gap-4">
         {filteredTopics.length > 0 ? (
           filteredTopics.map((topic) => (
@@ -135,7 +133,6 @@ export default function Forum() {
               className="bg-[#050505] border border-[#00ff00]/30 rounded-xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 transition-all duration-300 hover:border-[#00ff00] hover:shadow-[0_0_15px_rgba(0,255,0,0.2)] hover:-translate-y-1 group"
             >
               
-              {/* Ліва частина: Тег та Заголовок */}
               <div className="flex-1 flex flex-col gap-2">
                 <span className="text-[#00ff00] text-sm font-bold bg-[#00ff00]/10 w-fit px-3 py-1 rounded-full border border-[#00ff00]/30">
                   {topic.tag}
@@ -148,7 +145,6 @@ export default function Forum() {
                 </span>
               </div>
 
-              {/* Права частина: Статистика */}
               <div className="flex items-center gap-6 text-[#e4e4e7] font-bold">
                 <div className="flex flex-col items-center">
                   <span className="text-2xl">💬</span>

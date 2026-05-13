@@ -8,10 +8,9 @@
     font-family: 'Montserrat', sans-serif;
     font-size: 1.125rem;
     color: #ffffff;
-    background-color: #050505; /* Запасний колір */
+    background-color: #050505;
   }
-  
-  /* Створюємо окремий шар для фону, щоб градієнт і картинка працювали разом */
+
   body::before {
     content: '';
     position: fixed;
@@ -19,23 +18,18 @@
     left: 0;
     width: 100vw;
     height: 100vh;
-    z-index: -1; /* Відправляємо фон на задній план */
-    
-    /* Зверху: напівпрозорий (rgba) темний градієнт. 
-       Знизу: картинка зірок */
-    background: 
+    z-index: -1;
+
+    background:
       linear-gradient(-45deg, rgba(5,5,5,0.95), rgba(4,20,4,0.85), rgba(0,0,0,0.95), rgba(2,10,2,0.85)),
       url('https://tehno-rating.ru/uploads/facts/1731-fact-main-840.jpg') center/cover no-repeat;
-    
-    /* Розмір для градієнта (400%) та для картинки (cover) */
+
     background-size: 400% 400%, cover;
-    
-    /* Анімація переливання */
+
     animation: gradientShift 20s ease infinite;
   }
 }
 
-/* Анімація рухає тільки градієнт, а зорі стоять на місці */
 @keyframes gradientShift {
   0% { background-position: 0% 50%, center; }
   50% { background-position: 100% 50%, center; }
